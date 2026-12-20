@@ -90,6 +90,28 @@ config DRAM_SUNXI_PARA0
 	help
 	  PARA0 value from vendor DRAM settings.
 
+config DRAM_SUNXI_MR1
+	hex "DRAM MR1 parameter"
+	depends on DRAM_SUN50I_A133
+	default 0xc3
+	help
+	  LPDDR3 MR1 (write recovery, burst length) from vendor DRAM
+	  settings.
+
+config DRAM_SUNXI_MR2
+	hex "DRAM MR2 parameter"
+	depends on DRAM_SUN50I_A133
+	default 0xa
+	help
+	  LPDDR3 MR2 (read and write latency) from vendor DRAM settings.
+
+config DRAM_SUNXI_MR3
+	hex "DRAM MR3 parameter"
+	depends on DRAM_SUN50I_A133
+	default 0x2
+	help
+	  LPDDR3 MR3 (I/O drive strength) from vendor DRAM settings.
+
 config DRAM_SUNXI_MR11
 	hex "DRAM MR11 parameter"
 	depends on DRAM_SUN50I_A133

@@ -766,9 +766,9 @@ static void mctl_dfi_init(const struct dram_para *para)
 		mctl_mr_write(MRCTRL0_MR_ADDR(6), 0x862 & (~BIT(7)));
 		break;
 	case SUNXI_DRAM_TYPE_LPDDR3:
-		mctl_mr_write_lpddr3(1, 0xc3);	/* MR1: nWR=8, BL8 */
-		mctl_mr_write_lpddr3(2, 0xa);	/* MR2: RL=12, WL=6 */
-		mctl_mr_write_lpddr3(3, 0x2);	/* MR3: 40 0hms PD/PU */
+		mctl_mr_write_lpddr3(1, para->mr1);	/* nWR, BL */
+		mctl_mr_write_lpddr3(2, para->mr2);	/* RL, WL */
+		mctl_mr_write_lpddr3(3, para->mr3);	/* drive strength */
 		mctl_mr_write_lpddr3(11, para->mr11);
 		break;
 	case SUNXI_DRAM_TYPE_LPDDR4:
@@ -1186,6 +1186,9 @@ static const struct dram_para para = {
 	.dx_dri = CONFIG_DRAM_SUNXI_DX_DRI,
 	.ca_dri = CONFIG_DRAM_SUNXI_CA_DRI,
 	.para0 = CONFIG_DRAM_SUNXI_PARA0,
+	.mr1 = CONFIG_DRAM_SUNXI_MR1,
+	.mr2 = CONFIG_DRAM_SUNXI_MR2,
+	.mr3 = CONFIG_DRAM_SUNXI_MR3,
 	.mr11 = CONFIG_DRAM_SUNXI_MR11,
 	.mr12 = CONFIG_DRAM_SUNXI_MR12,
 	.mr13 = CONFIG_DRAM_SUNXI_MR13,

@@ -1205,6 +1205,48 @@ static const struct dram_para para = {
 	.tpr14 = CONFIG_DRAM_SUNXI_TPR14,
 };
 
+/*
+ * The NSI interconnect arbitrates between the bus masters and the DRAM
+ * controller, with one block of registers per master.
+ */
+#define NSI_BASE		0x03100000UL
+#define NSI_PORT_SIZE		0x200
+#define NSI_PRI			0x14	/* bits 3:2 and 1:0, each 0 - 3 */
+#define NSI_SEL			0x18
+#define NSI_SEL_REG		BIT(0)	/* use the priority set in NSI_PRI */
+
+/*
+ * All masters have the same priority after reset, which lets a busy GPU
+ * starve the display engine: its FIFO runs empty and streaks show up on the
+ * screen. Use the same priorities as the vendor's boot0.
+ */
+static void nsi_set_master_priority(void)
+{
+	static const struct {
+		u8 port;
+		u8 pri;
+	} masters[] = {
+		{  0, 0 },	/* CPU */
+		{  1, 0 },	/* GPU */
+		{ 11, 2 },	/* DE0 */
+		{ 12, 2 },	/* DE1 */
+		{ 13, 0 },	/* VE */
+		{ 14, 2 },	/* CSI */
+		{ 15, 2 },	/* ISP */
+		{ 16, 0 },	/* G2D */
+		{ 18, 3 },	/* IOMMU */
+	};
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(masters); i++) {
+		void *port = (void *)(NSI_BASE +
+				      masters[i].port * NSI_PORT_SIZE);
+
+		writel(masters[i].pri << 2 | masters[i].pri, port + NSI_PRI);
+		writel(NSI_SEL_REG, port + NSI_SEL);
+	}
+}
+
 unsigned long sunxi_dram_init(void)
 {
 	struct dram_config config;
@@ -1218,6 +1260,8 @@ unsigned long sunxi_dram_init(void)
 
 	if (!mctl_core_init(&para, &config))
 		return 0;
+
+	nsi_set_master_priority();
 
 	debug("cols = 2^%d, rows = 2^%d, banks = %d, bank groups = %d, ranks = %d, width = %d\n",
 	      config.cols, config.rows, 1U << config.banks,
